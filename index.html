@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#ffffff">
+    <title>顔認証金庫</title>
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" href="icon.png">
+    <link rel="apple-touch-icon" href="icon.png">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="main-body">
+    <!-- 上部のタブ。ボタンは下の PAGES から自動で作られます -->
+    <nav class="tabs" id="tabs"></nav>
+    <iframe id="content-frame" title="content" allow="camera; microphone; hid"></iframe>
+    <!-- カメラの映像。タブを切り替えても止まらないように、親画面で持つ (各ページはこれを写して表示する) -->
+    <video id="camera-video" playsinline muted></video>
+
+    <script src="js/face/model.js"></script>
+    <script src="js/face/face.js"></script>
+    <script src="js/face/camera.js"></script>
+    <script type="module">
+        import { comm } from './js/comm/comm.js';
+        window.comm = comm;     // 各ページから window.parent.comm で使う
+
+        // タブの一覧。ページを増やすときはここに1行足すだけ
+        const PAGES = [
+            { url: 'pages/step1.html', label: 'STEP1', sub: '顔を登録',     id: 'tab-step1' },
+            { url: 'pages/step2.html', label: 'STEP2', sub: '金庫を開ける', id: 'tab-step2' },
+            { url: 'pages/step3.html', label: 'STEP3', sub: 'LEDと連動',    id: 'tab-step3' },
+        ];
+
+        const tabsEl = document.getElementById('tabs');
+        const frame = document.getElementById('content-frame');
+        const buttons = PAGES.map((p, i) => {
+            const b = document.createElement('button');
+            b.className = 'tab-btn';
+            b.id = p.id;
+            b.innerHTML = `${p.label}<br>${p.sub}`;
+            b.addEventListener('click', () => showPage(i));
+            tabsEl.appendChild(b);
+            return b;
+        });
+
+        function showPage(i) {
+            buttons.forEach((b, k) => b.classList.toggle('active', k === i));
+            frame.src = PAGES[i].url;
+        }
+
+        // ページ側から他のタブへ移動したいとき: window.parent.showPageById('tab-step2')
+        window.showPageById = function(id) {
+            const i = PAGES.findIndex(p => p.id === id);
+            if (i >= 0) showPage(i);
+        };
+
+        // 受信データ・接続状態を、表示中のページへ通知する
+        function forward(type, detail) {
+            const w = frame.contentWindow;
+            if (!w) return;
+            try { w.dispatchEvent(new w.CustomEvent(type, { detail })); } catch (e) { /* ページ読み込み中 */ }
+        }
+        comm.addEventListener('byte',   (e) => forward('comm-byte', e.detail));
+        comm.addEventListener('status', (e) => forward('comm-status', e.detail));
+
+        showPage(0);
+
+        if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+    </script>
+</body>
+</html>

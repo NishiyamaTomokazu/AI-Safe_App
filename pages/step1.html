@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>顔認証金庫 - STEP1</title>
+<link rel="stylesheet" href="../css/style.css">
+</head>
+<body class="iframe-body">
+
+<main class="step1">
+        <div class="camera">
+            <div class="screen">
+                <canvas id="cam" width="960" height="720" role="img" aria-label="カメラの映像"></canvas>
+                <button class="btn main" id="cam-start">カメラをはじめる</button>
+            </div>
+            <div class="cam-tools">
+                <label><input type="checkbox" id="mesh-switch">顔の網目を表示</label>
+                <button class="btn" id="cam-stop">カメラを止める</button>
+            </div>
+        </div>
+    <p class="message" id="message" role="status">「カメラをはじめる」を押そう</p>
+    <div class="row">
+        <button class="btn main" id="register-btn" disabled>顔を登録</button>
+        <button class="next-link" onclick="window.parent.showPageById('tab-step2')">STEP2 へ進もう 👉</button>
+    </div>
+</main>
+<script src="../js/face_view.js"></script>
+<script src="../js/step1.js"></script>
+</body>
+</html>

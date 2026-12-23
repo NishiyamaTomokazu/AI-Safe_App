@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>顔認証金庫 - STEP3</title>
+<link rel="stylesheet" href="../css/style.css">
+<script src="../vendor/blockly.min.js"></script>
+</head>
+<body class="iframe-body">
+
+<main class="step3">
+    <div class="side">
+        <div class="camera">
+            <div class="screen">
+                <canvas id="cam" width="960" height="720" role="img" aria-label="カメラの映像"></canvas>
+                <button class="btn main" id="cam-start">カメラをはじめる</button>
+            </div>
+            <div class="cam-tools">
+                <label><input type="checkbox" id="mesh-switch">顔の網目を表示</label>
+                <button class="btn" id="cam-stop">カメラを止める</button>
+            </div>
+        </div>
+            <div class="screen">
+                <canvas id="safe" width="640" height="480" role="img"></canvas>
+            </div>
+        <div class="clock">
+            <div class="led" id="led" role="img" aria-label="画面のLED"></div>
+            <span id="device-status">未接続</span>
+        </div>
+    </div>
+    <div class="work">
+        <div class="row">
+            <button class="btn main" id="auth-btn" disabled>顔認証スタート</button>
+            <button class="btn" id="connect-btn">AIクロックに接続</button>
+        </div>
+        <p class="message" id="message" role="status">「カメラをはじめる」を押そう</p>
+        <xml id="toolbox" style="display: none">
+            <block type="cmd_if_else"></block>
+            <block type="cond_face"></block>
+            <block type="cmd_led"></block>
+            <block type="cmd_loop"></block>
+            <block type="cmd_sound1"></block>
+        </xml>
+        <div id="blocklyDiv" class="prog-area"></div>
+    </div>
+</main>
+<script src="../js/face_view.js"></script>
+<script src="../js/safe.js"></script>
+<script src="../js/blockly_config.js"></script>
+<script src="../js/step3.js"></script>
+</body>
+</html>

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>顔認証金庫 - STEP2</title>
+<link rel="stylesheet" href="../css/style.css">
+</head>
+<body class="iframe-body">
+
+<main class="step2">
+    <div class="two">
+        <div class="camera">
+            <div class="screen">
+                <canvas id="cam" width="960" height="720" role="img" aria-label="カメラの映像"></canvas>
+                <button class="btn main" id="cam-start">カメラをはじめる</button>
+            </div>
+            <div class="cam-tools">
+                <label><input type="checkbox" id="mesh-switch">顔の網目を表示</label>
+                <button class="btn" id="cam-stop">カメラを止める</button>
+            </div>
+        </div>
+            <div class="screen">
+                <canvas id="safe" width="640" height="480" role="img"></canvas>
+            </div>
+    </div>
+    <p class="message" id="message" role="status"></p>
+    <div class="score">
+        <p>似ている度 <b id="score-num">0</b></p>
+        <label for="pass-line">合格ライン <b id="line-num"></b></label>
+        <div class="score-track">
+            <div id="score-bar"></div>
+            <input type="range" id="pass-line" min="0" max="100">
+        </div>
+    </div>
+    <div class="row">
+        <button class="btn main" id="auth-btn" disabled>顔認証スタート</button>
+        <button class="next-link" onclick="window.parent.showPageById('tab-step3')">STEP3 へ進もう 👉</button>
+    </div>
+</main>
+<script src="../js/face_view.js"></script>
+<script src="../js/safe.js"></script>
+<script src="../js/step2.js"></script>
+</body>
+</html>

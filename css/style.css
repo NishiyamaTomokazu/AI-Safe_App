@@ -1,0 +1,98 @@
+@charset "UTF-8";
+/* 色は AI-1_App に合わせてある (背景 #f0f0f0、タブとボタン #667eea)。緑 = 成功 / 赤 = 失敗 */
+:root {
+   --bg: #f0f0f0;
+   --panel: #ffffff;
+   --line: #cccccc;
+   --text: #333333;
+   --sub: #555555;
+   --main: #667eea;
+   --green: #00864a;
+   --red: #d3263a;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-family: "Hiragino Sans", "BIZ UDPGothic", "Yu Gothic UI", "Noto Sans JP", sans-serif; color: var(--text); background: var(--bg); }
+button { font: inherit; font-weight: bold; cursor: pointer; touch-action: manipulation; }
+button:focus-visible, input:focus-visible { outline: 3px solid #333; outline-offset: 2px; }
+
+/* ===== 親画面 (index.html) ===== */
+body.main-body { height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+.tabs { display: flex; gap: 6px; padding: 10px 20px 0; background: #ffffff; border-bottom: 2px solid var(--main); }
+.tab-btn {
+   padding: 9px 22px;
+   font-size: 14px;
+   line-height: 1.4;
+   color: var(--text);
+   background: #f9f9f9;
+   border: 1px solid var(--line);
+   border-bottom: none;
+   border-radius: 6px 6px 0 0;
+}
+.tab-btn.active { color: #ffffff; background: var(--main); border-color: var(--main); }
+#content-frame { flex-grow: 1; width: 100%; min-height: 0; border: none; display: block; }
+/* 完全に隠すと iPad で映像が止まるため、見えない大きさで置いておく */
+#camera-video { position: fixed; right: 0; bottom: 0; width: 2px; height: 2px; opacity: 0.01; pointer-events: none; }
+
+/* ===== 各ページ共通 ===== */
+body.iframe-body { min-height: 100vh; padding: 18px; display: flex; justify-content: center; align-items: flex-start; }
+main { width: 100%; display: flex; flex-direction: column; gap: 12px; }
+main.step1 { max-width: min(720px, calc((100vh - 218px) * 4 / 3)); min-width: min(100%, 320px); }
+main.step2 { max-width: min(1200px, calc((100vh - 282px) * 8 / 3)); min-width: min(100%, 600px); }
+
+.screen { position: relative; aspect-ratio: 4 / 3; background: #dde2ea; border: 2px solid var(--line); border-radius: 10px; overflow: hidden; }
+.screen canvas { width: 100%; height: 100%; display: block; }
+.screen .btn { position: absolute; left: 50%; bottom: 8%; transform: translateX(-50%); white-space: nowrap; }
+.shake { animation: shake 0.45s; }
+@keyframes shake { 20%, 60% { transform: translateX(-7px); } 40%, 80% { transform: translateX(7px); } }
+
+.btn { min-height: 48px; padding: 10px 26px; font-size: 17px; color: var(--text); background: var(--panel); border: 2px solid var(--line); border-radius: 8px; }
+.btn.main { color: #ffffff; background: var(--main); border-color: var(--main); }
+.btn:disabled { opacity: 0.4; cursor: default; }
+.cam-tools { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 12px; margin-top: 8px; }
+.cam-tools label { display: flex; align-items: center; gap: 8px; min-height: 40px; font-size: 15px; cursor: pointer; }
+.cam-tools input { width: 22px; height: 22px; margin: 0; accent-color: var(--main); }
+.cam-tools .btn { min-height: 40px; padding: 6px 14px; font-size: 15px; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+.next-link { min-height: 48px; margin-left: auto; padding: 0 4px; font-size: 16px; color: var(--text); background: none; border: none; }
+
+.message { margin: 0; min-height: 1.5em; font-size: 21px; line-height: 1.5; font-weight: bold; }
+.message.ok { color: var(--green); }
+.message.ng { color: var(--red); }
+
+/* ===== STEP2 ===== */
+.two { align-items: start;  display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.score { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 20px; font-size: 16px; color: var(--sub); }
+.score p { margin: 0; }
+.score b { display: inline-block; min-width: 2em; font-size: 24px; color: var(--text); font-variant-numeric: tabular-nums; }
+.score-track { position: relative; width: 100%; height: 44px; }
+.score-track::before { content: ''; position: absolute; inset: 12px 0; background: #ffffff; border: 1px solid var(--line); border-radius: 4px; }
+#score-bar { position: absolute; left: 0; top: 12px; bottom: 12px; width: 0; background: var(--red); border-radius: 4px; transition: width 0.15s; }
+#score-bar.pass { background: #00b862; }
+/* 合格ラインのつまみ。似ている度の棒の上に重ねる */
+#pass-line { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; background: none; -webkit-appearance: none; appearance: none; cursor: pointer; }
+#pass-line::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 44px; background: #333; border: 4px solid var(--bg); border-radius: 7px; }
+
+/* ===== STEP3 ===== */
+main.step3 { max-width: 1240px; flex-direction: row; min-height: calc(100vh - 36px); }
+.side { width: 31%; flex-shrink: 0; display: flex; flex-direction: column; gap: 12px; }
+.work { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+.clock { display: flex; align-items: center; gap: 14px; font-size: 15px; color: var(--sub); }
+.clock .on { color: var(--green); }
+.led {
+   flex: none; width: 48px; height: 48px; border-radius: 50%; border: 4px solid #8c9bb0;
+   background: radial-gradient(circle at 35% 28%, #ffffff59 0 9%, transparent 24%), var(--led, #555);
+}
+.led.on { box-shadow: 0 0 26px 5px var(--led); }
+.prog-area { flex: 1; min-height: 380px; border: 2px solid var(--line); border-radius: 10px; overflow: hidden; }
+.prog-area.locked { pointer-events: none; }
+
+@media (max-width: 640px) {
+   .tabs { padding: 8px 8px 0; }
+   .tab-btn { flex: 1; padding: 8px 4px; font-size: 13px; }
+   body.iframe-body { padding: 12px; }
+   main.step1, main.step2 { max-width: none; min-width: 0; }
+   .two { align-items: start;  grid-template-columns: 1fr; }
+   main.step3 { flex-direction: column; }
+   .side { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) { .shake { animation: none; } #score-bar { transition: none; } }
