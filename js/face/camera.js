@@ -3,9 +3,8 @@
 //   await faceCam.start();       カメラを始める (失敗すると、理由を書いた Error を投げる)
 //   faceCam.stop();              カメラを止める
 //   faceCam.grab();              今の映像を 640x480 の canvas に写して返す
-//   faceCam.analyze(true);       顔を調べる。{ box, pts, desc } または null
-//   faceCam.registered           登録した顔の特徴 (128個の数字) の配列
-//   faceCam.similarity(desc);    登録した顔とどれだけ似ているか (0〜100)
+//   faceCam.analyze();           顔を調べる。{ box, pts } または null
+//   faceCam.registered           登録した顔の比率 (9個の数字)。登録していないときは null
 const faceCam = (() => {
     const W = 640, H = 480;
     const video = document.getElementById('camera-video');
@@ -13,10 +12,10 @@ const faceCam = (() => {
     frame.width = W; frame.height = H;
     const ctx = frame.getContext('2d', { willReadFrequently: true });
 
-    // 特徴の数字だけを保存する (画像は保存しない)。タブを閉じると消える
-    const KEY = 'face-safe-registered';
-    let registered = [];
-    try { registered = JSON.parse(sessionStorage.getItem(KEY)) || []; } catch (e) { /* 保存できない設定のとき */ }
+    // 比率の数字だけを保存する (画像は保存しない)。タブを閉じると消える
+    const KEY = 'face-safe-registered-3';
+    let registered = null;
+    try { registered = JSON.parse(sessionStorage.getItem(KEY)) || null; } catch (e) { /* 保存できない設定のとき */ }
 
     const ERRORS = {
         NotAllowedError: 'カメラの使用を許可してください。',
@@ -43,7 +42,7 @@ const faceCam = (() => {
 
     return {
         on: false,
-        async start() { await open(); await Face.load(); this.on = true; },
+        async start() { await open(); await Face.load('js/face/model.bin'); this.on = true; },
         stop() {
             this.on = false;
             if (video.srcObject) video.srcObject.getTracks().forEach(t => t.stop());
@@ -63,16 +62,14 @@ const faceCam = (() => {
             ctx.drawImage(video, (vw - w) / 2, (vh - h) / 2, w, h, 0, 0, W, H);
             return frame;
         },
-        analyze(needDesc) { return this.grab() ? Face.analyze(frame, W, H, needDesc) : null; },
-        distance: (a, b) => Face.distance(a, b),
+        analyze() { return this.grab() ? Face.analyze(frame, W, H) : null; },
         get registered() { return registered; },
-        register(list) {
-            registered = list;
-            try { sessionStorage.setItem(KEY, JSON.stringify(list)); } catch (e) { /* 保存できない設定のとき */ }
+        register(values) {
+            registered = values;
+            try { sessionStorage.setItem(KEY, JSON.stringify(values)); } catch (e) { /* 保存できない設定のとき */ }
         },
-        similarity: (desc) => Math.max(0, ...registered.map(r => Math.round((1 - Face.distance(r, desc)) * 100))),
         showMesh: true,    // 顔の網目を表示するか
-        passLine: 55,      // 合格ライン。似ている度がこれ以上なら本人とする (STEP2 で変えられる)
+        passLine: 65,      // 合格ライン。似ている度がこれ以上なら本人とする (STEP2 で変えられる)
     };
 })();
 window.faceCam = faceCam;

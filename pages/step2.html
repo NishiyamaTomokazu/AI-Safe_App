@@ -26,7 +26,7 @@
     </div>
     <p class="message" id="message" role="status"></p>
     <div class="score">
-        <p>似ている度 <b id="score-num">0</b></p>
+        <p>似ている度 <b id="score-num">―</b></p>
         <label for="pass-line">合格ライン <b id="line-num"></b></label>
         <div class="score-track">
             <div id="score-bar"></div>
@@ -37,7 +37,16 @@
         <button class="btn main" id="auth-btn" disabled>顔認証スタート</button>
         <button class="next-link" onclick="window.parent.showPageById('tab-step3')">STEP3 へ進もう 👉</button>
     </div>
+    <details class="compare">
+        <summary>はかった比率をくらべる</summary>
+        <p>顔の幅を100としたときの長さです。だいだい色の線の所をはかっています。</p>
+        <table>
+            <thead><tr><th>場所</th><td>登録した顔</td><td>今の顔</td><td>ずれの大きさ</td></tr></thead>
+            <tbody id="measure-rows"></tbody>
+        </table>
+    </details>
 </main>
+<script src="../js/face/mesh_data.js"></script>
 <script src="../js/face_view.js"></script>
 <script src="../js/safe.js"></script>
 <script src="../js/step2.js"></script>

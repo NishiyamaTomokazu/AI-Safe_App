@@ -53,9 +53,9 @@ connectBtn.addEventListener('click', async () => {
 
 function updateReady(withMessage = true) {
     updateStatus();
-    authBtn.disabled = !faceCam.on || !faceCam.registered.length || isRunning || isConnecting;
+    authBtn.disabled = !faceCam.on || !faceCam.registered || isRunning || isConnecting;
     if (!withMessage) return;
-    if (!faceCam.registered.length) say('先に STEP1 で顔を登録しよう');
+    if (!faceCam.registered) say('先に STEP1 で顔を登録しよう');
     else if (faceCam.on) say('顔認証をすると、下のプログラムが動きます');
 }
 window.addEventListener('camera-ready', () => updateReady());
@@ -182,10 +182,10 @@ authBtn.addEventListener('click', async () => {
     try {
         const result = await authenticate();
         if (result === 'stopped') return;
-        if (result === 'none') return say('顔が見つかりませんでした');
+        if (result === 'none') return say('正面の顔をはかれませんでした');
         const isOwner = result === 'ok';
         setSafe(isOwner ? 'open' : 'denied');
-        say(isOwner ? '本人です。金庫が開きました！' : 'ちがう人です。金庫は開きません', result);
+        say(isOwner ? '本人と判定。金庫が開きました！' : 'ちがう人と判定。金庫は開きません', result);
 
         const start = workspace.getBlocksByType('cmd_start')[0];
         const list = selectBlocks(start.getNextBlock(), isOwner);

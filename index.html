@@ -17,8 +17,8 @@
     <!-- カメラの映像。タブを切り替えても止まらないように、親画面で持つ (各ページはこれを写して表示する) -->
     <video id="camera-video" playsinline muted></video>
 
-    <script src="js/face/model.js"></script>
     <script src="js/face/face.js"></script>
+    <script>window.Face = Face;</script>
     <script src="js/face/camera.js"></script>
     <script type="module">
         import { comm } from './js/comm/comm.js';

@@ -12,11 +12,13 @@ js/
   comm/                 通信。AI-1_App と同じファイル
   face/
     camera.js           カメラと、登録した顔のデータ
-    face.js             顔認識 (顔を見つける → 位置を調べる → 128個の数字にする → 比べる)
-    model.js            学習済みモデルと計算エンジン (編集しない)
+    face.js             顔を見つける → 点の位置を調べる → 比率をはかる → くらべる
+    mesh_data.js        顔の網目の形 (編集しない)
+    model.bin           学習済みモデルと計算エンジン (約0.8MB、編集しない)
   face_view.js          カメラの表示と顔認証 (全STEP共通)
   safe.js               金庫の表示 (扉が開く動き)
   blockly_config.js     ブロックの定義と初期配置
+  sw.js                 インターネットなしで使うための保存 (本体)
   stepN.js              各STEPのスクリプト (pages/stepN.html と1対1)
 img/                    金庫の画像 (closed 閉 / denied 失敗 / open00〜28 開く動き)
 pages/
@@ -24,7 +26,7 @@ pages/
   step2.html  金庫を開ける
   step3.html  LEDと連動
 vendor/blockly.min.js   AI-1_App と同じファイル
-sw.js                   インターネットなしで使うための保存
+sw.js                   js/sw.js を読み込むだけの1行 (index.html と同じ場所に必要)
 ```
 
 ## STEP3 の動き
@@ -37,14 +39,24 @@ AIクロックが転送直後の実行コマンドを受け取れないときは
 
 | 値 | 場所 |
 |---|---|
-| 合格ラインの初期値 (55) | `js/face/camera.js` の `passLine` |
-| 金庫が開くまでの連続合格回数 (3) | `js/face_view.js` の `MATCH_COUNT` |
-| 登録でとる回数 (5) | `js/step1.js` の `SHOTS` |
+| 合格ラインの初期値 (65) | `js/face/camera.js` の `passLine` |
+| はかる場所と、ずれの目安 | `js/face/face.js` の `MEASURES` |
+| 認証ではかる回数 (12) | `js/face_view.js` の `SCAN_COUNT` |
+| 登録ではかる回数 (25) | `js/step1.js` の `REGISTER_COUNT` |
 
 ## ローカルで動かす
 
 AI-1_App と同じく、`index.html` を直接開かず HTTP サーバー経由で開く。カメラは https か localhost でのみ動く。
 
+## 顔の見分け方
+
+顔の幅を100として、9か所の長さ (顔の長さ・目と目の間・鼻の幅など) をはかり、登録した顔とのずれの平均から「似ている度」を出す。
+はかる場所と計算は `js/face/face.js` の `MEASURES` と `similarity` にある。「だれの顔か」を学習したモデルは使っていない。
+
+40人×10枚の写真 (AT&T Laboratories Cambridge の The Database of Faces) などで確かめた。まちがえることがあるので、実際のかぎには使わない。
+`range` (同じ人でもずれる大きさの目安) は、この写真で調べた値をまるめたもの。写真はアプリに入れていない。
+
 ## 使用モデル
 
-face-api.js / @vladmandic/face-api (MIT License) のモデルを圧縮したもの。`js/face/LICENSE-models.txt` を参照。
+顔を見つける部品と、468か所の点の位置を調べる部品に、Google の MediaPipe (0.10.21) を使っている。ライセンスは Apache License 2.0。
+重みを8ビットに圧縮し、計算エンジンと1つのファイル (`js/face/model.bin`) にまとめた。全文は `js/face/LICENSE-mediapipe.txt`。
