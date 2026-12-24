@@ -90,17 +90,34 @@ main.step2 { max-width: 760px; }
 .gap i.big { background: var(--red); }
 
 /* ===== STEP3 ===== */
-main.step3 { max-width: 1240px; flex-direction: row; min-height: calc(100vh - 36px); }
-.side { width: max(var(--cam-width), 224px); flex-shrink: 0; display: flex; flex-direction: column; gap: 12px; }
-.work { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
-.clock { display: flex; align-items: center; gap: 14px; font-size: 15px; color: var(--sub); }
-.clock .on { color: var(--green); }
+/* 左右2列×3段。iPad を横向きにしたとき、1画面に収まる */
+body.fit { padding: 12px 16px; }
+main.step3 {
+   --cam3: min(var(--cam-width), calc(42vh * var(--cam-ratio)));   /* カメラの高さは画面の42%まで */
+   max-width: 1240px;
+   min-height: calc(100vh - 24px);
+   display: grid;
+   grid-template-columns: max(var(--cam3), 200px) minmax(0, 1fr);
+   grid-template-rows: auto auto minmax(200px, 1fr);
+   gap: 10px 28px;
+}
+.step3 .btn { min-height: 44px; padding: 6px 16px; }
+.connect, .result { display: flex; align-items: center; gap: 12px; }
+.connect .btn { padding: 6px 14px; }
+.connect span { font-size: 14px; color: var(--sub); white-space: nowrap; }
+.connect .on { color: var(--green); }
+.result .message { flex: 1; }
+.step3 .camera { width: var(--cam3); }
+.step3 .safe { justify-self: center; height: calc(var(--cam3) / (var(--cam-ratio))); max-width: 100%; aspect-ratio: 4 / 3; }   /* 高さをカメラとそろえる */
+.controls { display: flex; flex-direction: column; gap: 8px; }
+.controls label { display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: 16px; cursor: pointer; }
+.controls input { width: 24px; height: 24px; margin: 0; accent-color: var(--main); }
 .led {
-   flex: none; width: 48px; height: 48px; border-radius: 50%; border: 4px solid #8c9bb0;
+   flex: none; width: 44px; height: 44px; border-radius: 50%; border: 4px solid #8c9bb0;
    background: radial-gradient(circle at 35% 28%, #ffffff59 0 9%, transparent 24%), var(--led, #555);
 }
 .led.on { box-shadow: 0 0 26px 5px var(--led); }
-.prog-area { flex: 1; min-height: 380px; border: 2px solid var(--line); border-radius: 10px; overflow: hidden; }
+.prog-area { min-height: 200px; border: 2px solid var(--line); border-radius: 10px; overflow: hidden; }
 .prog-area.locked { pointer-events: none; }
 
 @media (max-width: 640px) {
@@ -110,8 +127,8 @@ main.step3 { max-width: 1240px; flex-direction: row; min-height: calc(100vh - 36
    main.step1, main.step2 { max-width: 760px; }
    .two { flex-direction: column; align-items: center; }
    .safe { width: 100%; }
-   main.step3 { flex-direction: column; }
-   .side { width: 100%; align-items: center; }
-   .side > .screen { width: 100%; }
+   main.step3 { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; justify-items: stretch; }
+   .step3 .camera, .step3 .safe { justify-self: center; height: auto; max-height: none; }
+   .prog-area { height: 380px; }
 }
 @media (prefers-reduced-motion: reduce) { .shake { animation: none; } #score-bar { transition: none; } }
