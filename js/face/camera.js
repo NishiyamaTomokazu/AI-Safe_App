@@ -12,10 +12,11 @@ const faceCam = (() => {
     frame.width = W; frame.height = H;
     const ctx = frame.getContext('2d', { willReadFrequently: true });
 
-    // 比率の数字だけを保存する (画像は保存しない)。タブを閉じると消える
-    const KEY = 'face-safe-registered-3';
+    // 登録した顔の比率 (9個の数字)。画像は残さない。
+    // この変数に入れておくだけで、ブラウザには保存しない。タブを閉じる・再読み込みする・ブラウザを終了すると消える
     let registered = null;
-    try { registered = JSON.parse(sessionStorage.getItem(KEY)) || null; } catch (e) { /* 保存できない設定のとき */ }
+    // 前の版がブラウザに保存したデータが残っていたら消す
+    try { ['', '-2', '-3'].forEach(n => sessionStorage.removeItem('face-safe-registered' + n)); } catch (e) { /* 使えない設定のとき */ }
 
     const ERRORS = {
         NotAllowedError: 'カメラの使用を許可してください。',
@@ -64,10 +65,7 @@ const faceCam = (() => {
         },
         analyze() { return this.grab() ? Face.analyze(frame, W, H) : null; },
         get registered() { return registered; },
-        register(values) {
-            registered = values;
-            try { sessionStorage.setItem(KEY, JSON.stringify(values)); } catch (e) { /* 保存できない設定のとき */ }
-        },
+        register(values) { registered = values; },
         showMesh: true,    // 顔の網目を表示するか
         passLine: 65,      // 合格ライン。似ている度がこれ以上なら本人とする (STEP2 で変えられる)
     };

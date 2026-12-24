@@ -13,12 +13,14 @@ const LED_COLORS = {
 
 const authBtn = document.getElementById('auth-btn');
 const connectBtn = document.getElementById('connect-btn');
+const deleteBtn = document.getElementById('delete-btn');
 let isRunning = false, isConnecting = false;
 
 // ===== ボタンと案内 =====
 function updateButtons() {
     connectBtn.disabled = comm.connected || isConnecting;
     connectBtn.textContent = comm.connected ? '接続中' : '教材に接続';
+    deleteBtn.disabled = !faceCam.registered || isRunning;
     authBtn.disabled = !faceCam.on || !faceCam.registered || isRunning || isConnecting;
 }
 // 次にすることを、「教材に接続」のとなりに出す
@@ -36,6 +38,15 @@ window.addEventListener('camera-ready', () => { updateButtons(); showGuide(); })
 window.addEventListener('camera-stopped', updateButtons);
 updateButtons();
 showGuide();
+
+// ===== 登録した顔のデータを消す =====
+deleteBtn.addEventListener('click', () => {
+    faceCam.register(null);
+    clearScore();
+    setSafe('closed');
+    updateButtons();
+    say('データを削除しました。もう一度使うときは、STEP1 で登録しよう');
+});
 
 // ===== 接続 =====
 connectBtn.addEventListener('click', async () => {

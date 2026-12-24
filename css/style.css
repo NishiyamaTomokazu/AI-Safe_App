@@ -109,11 +109,15 @@ main.step3 {
 .connect .message { flex: 1; font-size: 19px; }
 .step3 .camera { width: var(--cam3); justify-self: center; }
 .step3 .safe { justify-self: center; height: var(--high3); max-width: 100%; aspect-ratio: 4 / 3; }
-.controls { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+.controls { display: flex; flex-direction: column; align-items: flex-start; gap: clamp(4px, 2.6vh - 10px, 14px); }
 .controls .cam-tools, .controls .score { width: 100%; }
-.controls .cam-tools { flex-wrap: nowrap; margin-top: 4px; }
+.controls .cam-tools { flex-wrap: nowrap; margin-top: 0; }
 .controls .cam-tools label { white-space: nowrap; }
-.controls .btn { min-height: 44px; padding: 6px 12px; font-size: 15px; white-space: nowrap; }
+.controls .score-track { height: 36px; }
+.controls .score-track::before, .controls #score-bar { top: 8px; bottom: 8px; }
+.controls #pass-line::-webkit-slider-thumb { height: 36px; }
+.controls .note { margin: 0; font-size: 13px; line-height: 1.4; }
+.controls .btn { min-height: 40px; padding: 6px 12px; font-size: 15px; white-space: nowrap; }
 .program { display: flex; flex-direction: column; gap: 4px; min-height: 0; }
 .program p { margin: 0; font-size: 14px; line-height: 1.4; font-weight: bold; }
 .prog-area { flex: 1; min-height: 170px; background: #ffffff; border: 2px solid var(--line); border-radius: 10px; }
