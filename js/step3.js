@@ -25,7 +25,8 @@ let isRunning = false, isConnecting = false;
 
 // ===== 接続 =====
 function updateStatus() {
-    statusEl.textContent = comm.connected ? `接続中 (${comm.productName})` : '未接続';
+    statusEl.textContent = comm.connected ? '接続中' : '未接続';
+    statusEl.title = comm.connected ? comm.productName : '';
     statusEl.className = comm.connected ? 'on' : '';
     connectBtn.disabled = comm.connected || isConnecting;
 }
@@ -39,12 +40,12 @@ connectBtn.addEventListener('click', async () => {
             await comm.sendHello();
             if (comm.mode === 'hid') await wait(HID_HELLO_WAIT_MS);
         } else {
-            say(comm.mode === 'fsk' ? 'マイクの使用を許可してから、もう一度接続しよう' : 'AIクロックに接続できませんでした');
+            say(comm.mode === 'fsk' ? 'マイクの使用を許可してから、もう一度接続しよう' : '教材に接続できませんでした');
         }
         await faceCam.ensure();   // iPad では、マイクを使い始めるとカメラが止まることがある
     } catch (e) {
         console.error('接続エラー:', e);
-        say('AIクロックに接続できませんでした');
+        say('教材に接続できませんでした');
     } finally {
         isConnecting = false;
         updateReady(false);
@@ -75,7 +76,7 @@ window.addEventListener('load', () => {
                 scrollbarColour: '#b4bac4',
             },
         }),
-        zoom: { startScale: 0.8 },
+        zoom: { startScale: 0.7 },
         move: { scrollbars: true, drag: true, wheel: true },
         sounds: false
     });
