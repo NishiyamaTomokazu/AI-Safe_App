@@ -9,6 +9,7 @@
 <body class="iframe-body">
 
 <main class="step2">
+    <p class="message" id="message" role="status"></p>
     <div class="two">
         <div class="camera">
             <div class="screen">
@@ -16,15 +17,16 @@
                 <button class="btn main" id="cam-start">カメラをはじめる</button>
             </div>
             <div class="cam-tools">
+                <button class="btn main" id="auth-btn" disabled>顔認証スタート</button>
                 <label><input type="checkbox" id="mesh-switch">顔の網目を表示</label>
-                <button class="btn" id="cam-stop">カメラを止める</button>
+                <!-- <button class="btn" id="cam-stop">カメラを止める</button> -->
             </div>
         </div>
             <div class="screen safe">
                 <canvas id="safe" width="640" height="480" role="img"></canvas>
             </div>
     </div>
-    <p class="message" id="message" role="status"></p>
+    <!-- <p class="message" id="message" role="status"></p> -->
     <div class="score">
         <p>似ている度 <b id="score-num">―</b></p>
         <label for="pass-line">合格ライン <b id="line-num"></b></label>
@@ -33,11 +35,14 @@
             <input type="range" id="pass-line" min="0" max="100">
         </div>
     </div>
+    <p>スライダーを動かすと、顔認証がどう変わるか試してみよう。</p>
     <div class="row">
-        <button class="btn main" id="auth-btn" disabled>顔認証スタート</button>
+        <!-- <button class="btn main" id="auth-btn" disabled>顔認証スタート</button> -->
+         <button class="btn" id="cam-stop">カメラを止める</button>
         <button class="next-link" onclick="window.parent.showPageById('tab-step3')">STEP3 へ進もう 👉</button>
     </div>
     <details class="compare">
+        
         <summary>はかった比率をくらべる</summary>
         <p>顔の幅を100としたときの長さです。だいだい色の線の所をはかっています。</p>
         <table>
