@@ -2,11 +2,11 @@
 // カメラと、登録した顔のデータを持つ。各ページからは window.parent.faceCam を使う。
 //   await faceCam.start();       カメラを始める (失敗すると、理由を書いた Error を投げる)
 //   faceCam.stop();              カメラを止める
-//   faceCam.grab();              今の映像を 640x480 の canvas に写して返す
+//   faceCam.grab();              今の映像を、config.js の大きさの canvas に写して返す
 //   faceCam.analyze();           顔を調べる。{ box, pts } または null
 //   faceCam.registered           登録した顔の比率 (9個の数字)。登録していないときは null
 const faceCam = (() => {
-    const W = 640, H = 480;
+    const W = CAMERA_WIDTH, H = CAMERA_HEIGHT;   // js/config.js で決める
     const video = document.getElementById('camera-video');
     const frame = document.createElement('canvas');
     frame.width = W; frame.height = H;
@@ -27,7 +27,7 @@ const faceCam = (() => {
         if (!navigator.mediaDevices) throw new Error('https:// で始まるアドレスで開いてください。');
         try {
             video.srcObject = await navigator.mediaDevices.getUserMedia({
-                audio: false, video: { facingMode: 'user', width: { ideal: W }, height: { ideal: H } },
+                audio: false, video: { facingMode: 'user', width: { ideal: Math.max(W, 640) }, height: { ideal: Math.max(H, 480) } },
             });
             await video.play();
         } catch (e) {
@@ -53,12 +53,12 @@ const faceCam = (() => {
             if (!this.on) return;
             if (live()) await video.play().catch(() => {}); else await open();
         },
-        // 映像のまん中を 4:3 に切り取る
+        // 映像のまん中を W:H の形に切り取り、W×H に縮める
         grab() {
             if (!video.srcObject) return null;
             const vw = video.videoWidth, vh = video.videoHeight;
             if (!vw) return null;
-            const s = Math.min(vw / 4, vh / 3), w = s * 4, h = s * 3;
+            const s = Math.min(vw / W, vh / H), w = s * W, h = s * H;
             ctx.drawImage(video, (vw - w) / 2, (vh - h) / 2, w, h, 0, 0, W, H);
             return frame;
         },

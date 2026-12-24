@@ -6,13 +6,22 @@ const Face = window.parent.Face;
 const SCAN_COUNT = 12;       // 認証のとき、何回はかって平均するか
 const MIN_SCAN_MS = 1500;    // 読み取りの動きを見せるため、最低これだけは調べ続ける
 const NO_FACE_MS = 15000;    // 正面の顔が見つからないとき、あきらめるまでの時間
-const MIN_FACE_SIZE = 90;     // これより小さい顔は、はからない (640x480 の中での幅)
+const MIN_FACE_RATIO = 0.25; // 顔の幅が、カメラ画像の幅と高さの短い方のこの割合より小さいときは、はからない
 const MAX_SIDEWAYS = 14;     // これより横を向いているときは、はからない (度)
 
 let face = null;             // 最後に見つけた顔
 let isBusy = false;          // 登録・認証の間は、表示用の顔さがしを休む
 
 const camCanvas = document.getElementById('cam');
+// カメラの表示の大きさ。js/config.js の値を使う。線がきれいに見えるように、中は2倍の細かさで描く
+camCanvas.width = CAMERA_WIDTH * 2;
+camCanvas.height = CAMERA_HEIGHT * 2;
+document.documentElement.style.setProperty('--cam-width', `${CAMERA_WIDTH}px`);
+document.documentElement.style.setProperty('--cam-ratio', `${CAMERA_WIDTH} / ${CAMERA_HEIGHT}`);
+// 描くときの座標。画像の大きさを変えても線や輪のつり合いが同じになるように、短い方を480とする
+const UNIT = Math.min(CAMERA_WIDTH, CAMERA_HEIGHT) / 480;
+const VIEW_W = CAMERA_WIDTH / UNIT, VIEW_H = CAMERA_HEIGHT / UNIT;
+const THICK = Math.max(1, 0.7 / UNIT);      // 小さく表示するときは、線を少し太くする
 const camStart = document.getElementById('cam-start');
 const messageEl = document.getElementById('message');
 // tone: '' ふつう / 'ok' 緑 / 'ng' 赤
@@ -33,7 +42,7 @@ let shown = null;      // 表示中の468点。見つけた位置へなめらか
 let alpha = 0;         // 網目のこさ
 
 function strokeLines(pts, lines, color, width) {
-    g.strokeStyle = color; g.lineWidth = width;
+    g.strokeStyle = color; g.lineWidth = width * THICK;
     g.beginPath();
     for (const [a, b] of lines) { g.moveTo(pts[a][0], pts[a][1]); g.lineTo(pts[b][0], pts[b][1]); }
     g.stroke();
@@ -50,11 +59,11 @@ function drawMesh(pts, color, strength, sweepY, height) {
 // はかっている場所を、だいだい色の線で示す
 function drawMeasures(pts) {
     const at = (ids) => [0, 1].map(k => ids.reduce((s, i) => s + pts[i][k], 0) / ids.length);
-    g.strokeStyle = g.fillStyle = `rgba(255,140,0,${alpha})`; g.lineWidth = 2.5;
+    g.strokeStyle = g.fillStyle = `rgba(255,140,0,${alpha})`; g.lineWidth = 2.5 * THICK;
     for (const m of Face.MEASURES) for (const [a, b] of m.lines) {
         const p = at(a), q = at(b);
         g.beginPath(); g.moveTo(...p); g.lineTo(...q); g.stroke();
-        for (const [x, y] of [p, q]) { g.beginPath(); g.arc(x, y, 3, 0, 7); g.fill(); }
+        for (const [x, y] of [p, q]) { g.beginPath(); g.arc(x, y, 3 * THICK, 0, 7); g.fill(); }
     }
 }
 
@@ -81,7 +90,7 @@ function drawRing(x, y, r, color, t) {
 
 function drawCorners(x, y, w, h, color) {
     const n = Math.min(w, h) * 0.18;
-    g.strokeStyle = `rgba(${color},${alpha})`; g.lineWidth = 4; g.lineCap = 'round'; g.lineJoin = 'round';
+    g.strokeStyle = `rgba(${color},${alpha})`; g.lineWidth = 4 * THICK; g.lineCap = 'round'; g.lineJoin = 'round';
     for (const [cx, cy, dx, dy] of [[x, y, 1, 1], [x + w, y, -1, 1], [x, y + h, 1, -1], [x + w, y + h, -1, -1]]) {
         g.beginPath(); g.moveTo(cx + dx * n, cy); g.lineTo(cx, cy); g.lineTo(cx, cy + dy * n); g.stroke();
     }
@@ -90,26 +99,26 @@ function drawCorners(x, y, w, h, color) {
 
 function drawCamera(t) {
     requestAnimationFrame(drawCamera);
-    const k = camCanvas.width / 640;
+    const k = camCanvas.width / VIEW_W;
     g.setTransform(k, 0, 0, k, 0, 0);
     const f = faceCam.on && faceCam.grab();
     if (!f) {
         shown = null; alpha = 0;
         // カメラを始める前: 顔の網目の絵
-        const bg = g.createRadialGradient(320, 200, 20, 320, 220, 420);
+        const bg = g.createRadialGradient(VIEW_W / 2, 200, 20, VIEW_W / 2, 220, 420);
         bg.addColorStop(0, '#ffffff'); bg.addColorStop(1, '#dde2ea');
-        g.fillStyle = bg; g.fillRect(0, 0, 640, 480);
+        g.fillStyle = bg; g.fillRect(0, 0, VIEW_W, VIEW_H);
         const sweep = 200 + Math.sin(t / 900) * 180;
-        drawMesh(BASE_FACE.map(([x, y]) => [320 + x * 330, 200 + y * 330]), HUD_COLOR.idle, 0.6, sweep, 330);
+        drawMesh(BASE_FACE.map(([x, y]) => [VIEW_W / 2 + x * 330, 190 + y * 330]), HUD_COLOR.idle, 0.6, sweep, 330);
         return;
     }
     if (performance.now() > hud.until) setHud('idle');
-    g.setTransform(-k, 0, 0, k, 640 * k, 0);             // 鏡のように左右を反対にする
-    g.drawImage(f, 0, 0);
+    g.setTransform(-k, 0, 0, k, camCanvas.width, 0);             // 鏡のように左右を反対にする
+    g.drawImage(f, 0, 0, VIEW_W, VIEW_H);
     g.setTransform(k, 0, 0, k, 0, 0);
 
     if (face) {
-        const to = face.pts.map(([x, y]) => [640 - x, y]);
+        const to = face.pts.map(([x, y]) => [VIEW_W - x / UNIT, y / UNIT]);
         const far = !shown || Math.hypot(shown[1][0] - to[1][0], shown[1][1] - to[1][1]) > 120;
         shown = far ? to : shown.map(([x, y], i) => [x + (to[i][0] - x) * 0.35, y + (to[i][1] - y) * 0.35]);
         alpha = Math.min(1, alpha + 0.12);
@@ -129,7 +138,7 @@ function drawCamera(t) {
     }
     // 顔のまわりを白くして、顔を目立たせる
     g.fillStyle = `rgba(240,242,246,${0.72 * alpha})`;
-    g.beginPath(); g.rect(0, 0, 640, 480); g.arc(cx, cy, r, 0, Math.PI * 2, true); g.fill();
+    g.beginPath(); g.rect(0, 0, VIEW_W, VIEW_H); g.arc(cx, cy, r, 0, Math.PI * 2, true); g.fill();
     const sweep = hud.mode === 'scan' ? cy + Math.sin(t / 260) * r * 0.85 : null;
     if (faceCam.showMesh) drawMesh(shown, color, 0.7 * alpha, sweep, h);
     drawMeasures(shown);
@@ -202,7 +211,7 @@ async function measureFace(count, minMs, onStep = () => {}) {
         face = faceCam.analyze();
         const now = performance.now();
         if (!face) say('顔をまん中に写そう');
-        else if (face.box.w < MIN_FACE_SIZE) say('もう少し近づこう');
+        else if (face.box.w < Math.min(CAMERA_WIDTH, CAMERA_HEIGHT) * MIN_FACE_RATIO) say('もう少し近づこう');
         else if (Face.sideways(face.pts) > MAX_SIDEWAYS) say('正面を向こう');
         else {
             seen = now;

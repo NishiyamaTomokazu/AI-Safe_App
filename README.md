@@ -15,6 +15,7 @@ js/
     face.js             顔を見つける → 点の位置を調べる → 比率をはかる → くらべる
     mesh_data.js        顔の網目の形 (編集しない)
     model.bin           学習済みモデルと計算エンジン (約0.8MB、編集しない)
+  config.js             設定 (カメラ画像の幅と高さ)
   face_view.js          カメラの表示と顔認証 (全STEP共通)
   safe.js               金庫の表示 (扉が開く動き)
   blockly_config.js     ブロックの定義と初期配置
@@ -39,6 +40,7 @@ AIクロックが転送直後の実行コマンドを受け取れないときは
 
 | 値 | 場所 |
 |---|---|
+| カメラ画像の幅と高さ (224×224) | `js/config.js` の `CAMERA_WIDTH` と `CAMERA_HEIGHT` |
 | 合格ラインの初期値 (65) | `js/face/camera.js` の `passLine` |
 | はかる場所と、ずれの目安 | `js/face/face.js` の `MEASURES` |
 | 認証ではかる回数 (12) | `js/face_view.js` の `SCAN_COUNT` |

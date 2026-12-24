@@ -12,7 +12,7 @@
     <div class="two">
         <div class="camera">
             <div class="screen">
-                <canvas id="cam" width="960" height="720" role="img" aria-label="カメラの映像"></canvas>
+                <canvas id="cam" role="img" aria-label="カメラの映像"></canvas>
                 <button class="btn main" id="cam-start">カメラをはじめる</button>
             </div>
             <div class="cam-tools">
@@ -20,7 +20,7 @@
                 <button class="btn" id="cam-stop">カメラを止める</button>
             </div>
         </div>
-            <div class="screen">
+            <div class="screen safe">
                 <canvas id="safe" width="640" height="480" role="img"></canvas>
             </div>
     </div>
@@ -46,6 +46,7 @@
         </table>
     </details>
 </main>
+<script src="../js/config.js"></script>
 <script src="../js/face/mesh_data.js"></script>
 <script src="../js/face_view.js"></script>
 <script src="../js/safe.js"></script>
