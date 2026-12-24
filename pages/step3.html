@@ -10,16 +10,10 @@
 <body class="iframe-body fit">
 
 <main class="step3">
-    <!-- 1段目: 接続 | メッセージと画面のLED -->
     <div class="connect">
         <button class="btn" id="connect-btn">教材に接続</button>
-        <span id="device-status">未接続</span>
+        <p class="message" id="message" role="status">まずここを押そう！</p>
     </div>
-    <div class="result">
-        <p class="message" id="message" role="status">「カメラをはじめる」を押そう</p>
-        <div class="led" id="led" role="img" aria-label="画面のLED"></div>
-    </div>
-    <!-- 2段目: カメラ | 金庫 -->
     <div class="camera">
         <div class="screen">
             <canvas id="cam" role="img" aria-label="カメラの映像"></canvas>
@@ -29,20 +23,15 @@
     <div class="screen safe">
         <canvas id="safe" width="640" height="480" role="img"></canvas>
     </div>
-    <!-- 3段目: 操作 | ブロック -->
     <div class="controls">
-        <button class="btn main" id="auth-btn" disabled>顔認証スタート</button>
+        <button class="btn" id="auth-btn" disabled>顔認証スタート</button>
         <label><input type="checkbox" id="mesh-switch">顔の網目を表示</label>
         <button class="btn" id="cam-stop">カメラを止める</button>
     </div>
-    <div id="blocklyDiv" class="prog-area"></div>
-    <xml id="toolbox" style="display: none">
-        <block type="cmd_if_else" gap="10"></block>
-        <block type="cond_face" gap="10"></block>
-        <block type="cmd_led" gap="10"></block>
-        <block type="cmd_loop" gap="10"></block>
-        <block type="cmd_sound1"></block>
-    </xml>
+    <div class="program">
+        <p>下のプログラムが動きます。（LEDの色と秒数を変えられます）</p>
+        <div id="blocklyDiv" class="prog-area"></div>
+    </div>
 </main>
 <script src="../js/config.js"></script>
 <script src="../js/face/mesh_data.js"></script>

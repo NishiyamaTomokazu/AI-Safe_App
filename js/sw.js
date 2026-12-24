@@ -1,7 +1,7 @@
 // sw.js (本体): 直下の sw.js から読み込まれる。ファイルの場所は index.html から見た書き方にする
 // 一度開けば、次からはインターネットなしでも使えるようにする。
 // js/face/model.bin・vendor・img のファイルを差し替えたときだけ、下の番号を変える
-const CACHE = 'face-safe-9';
+const CACHE = 'face-safe-10';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon.png', 'css/style.css', 'vendor/blockly.min.js',
     'js/comm/comm.js', 'js/comm/fsk.js', 'js/comm/hid.js', 'js/face/model.bin', 'js/face/face.js', 'js/face/mesh_data.js', 'js/face/camera.js',
     'js/config.js', 'js/face_view.js', 'js/safe.js', 'js/blockly_config.js', 'js/step1.js', 'js/step2.js', 'js/step3.js',

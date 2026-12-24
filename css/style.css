@@ -90,34 +90,35 @@ main.step2 { max-width: 760px; }
 .gap i.big { background: var(--red); }
 
 /* ===== STEP3 ===== */
-/* 左右2列×3段。iPad を横向きにしたとき、1画面に収まる */
-body.fit { padding: 12px 16px; }
+/* 左右2列。iPad を横向きにしたとき、1画面に収まる */
+body.fit { padding: 10px 16px; }
 main.step3 {
-   --cam3: min(var(--cam-width), calc(42vh * var(--cam-ratio)));   /* カメラの高さは画面の42%まで */
-   max-width: 1240px;
-   min-height: calc(100vh - 24px);
+   --cam3: min(var(--cam-width), calc(39vh * var(--cam-ratio)));   /* カメラの高さは画面の39%まで */
+   --high3: calc(var(--cam3) / (var(--cam-ratio)));                /* 金庫も同じ高さにする */
+   min-height: calc(100vh - 20px);
+   max-height: 640px;
    display: grid;
-   grid-template-columns: max(var(--cam3), 200px) minmax(0, 1fr);
-   grid-template-rows: auto auto minmax(200px, 1fr);
-   gap: 10px 28px;
+   justify-content: center;
+   grid-template-columns: max(var(--cam3), 220px) minmax(0, max(calc(var(--high3) * 4 / 3), 400px));
+   grid-template-rows: auto auto minmax(210px, 1fr);
+   gap: 8px 32px;
 }
-.step3 .btn { min-height: 44px; padding: 6px 16px; }
-.connect, .result { display: flex; align-items: center; gap: 12px; }
-.connect .btn { padding: 6px 14px; }
-.connect span { font-size: 14px; color: var(--sub); white-space: nowrap; }
-.connect .on { color: var(--green); }
-.result .message { flex: 1; }
-.step3 .camera { width: var(--cam3); }
-.step3 .safe { justify-self: center; height: calc(var(--cam3) / (var(--cam-ratio))); max-width: 100%; aspect-ratio: 4 / 3; }   /* 高さをカメラとそろえる */
-.controls { display: flex; flex-direction: column; gap: 8px; }
-.controls label { display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: 16px; cursor: pointer; }
+.step3 .btn { padding: 6px 16px; }
+.connect { grid-column: 1 / -1; display: flex; align-items: center; gap: 14px; }
+.connect .btn { min-height: 46px; min-width: 124px; }
+.connect .message { flex: 1; font-size: 19px; }
+.step3 .camera { width: var(--cam3); justify-self: center; }
+.step3 .safe { justify-self: center; height: var(--high3); max-width: 100%; aspect-ratio: 4 / 3; }
+.controls { display: flex; flex-direction: column; gap: 8px; padding-top: 6px; }
+.controls .btn { min-height: 58px; font-size: 19px; }
+.controls label { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 44px; font-size: 17px; cursor: pointer; }
 .controls input { width: 24px; height: 24px; margin: 0; accent-color: var(--main); }
-.led {
-   flex: none; width: 44px; height: 44px; border-radius: 50%; border: 4px solid #8c9bb0;
-   background: radial-gradient(circle at 35% 28%, #ffffff59 0 9%, transparent 24%), var(--led, #555);
-}
-.led.on { box-shadow: 0 0 26px 5px var(--led); }
-.prog-area { min-height: 200px; border: 2px solid var(--line); border-radius: 10px; overflow: hidden; }
+.program { display: flex; flex-direction: column; gap: 4px; min-height: 0; }
+.program p { margin: 0; font-size: 14px; line-height: 1.4; font-weight: bold; }
+.prog-area { flex: 1; min-height: 170px; background: #ffffff; border: 2px solid var(--line); border-radius: 10px; }
+/* 色を選ぶメニューが、枠の外にも出られるようにする */
+.prog-area .injectionDiv { overflow: visible !important; }
+.prog-area .blocklySvg { border-radius: 8px; }
 .prog-area.locked { pointer-events: none; }
 
 @media (max-width: 640px) {
@@ -127,8 +128,8 @@ main.step3 {
    main.step1, main.step2 { max-width: 760px; }
    .two { flex-direction: column; align-items: center; }
    .safe { width: 100%; }
-   main.step3 { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; justify-items: stretch; }
-   .step3 .camera, .step3 .safe { justify-self: center; height: auto; max-height: none; }
-   .prog-area { height: 380px; }
+   main.step3 { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; max-height: none; }
+   .step3 .safe { height: auto; width: 100%; }
+   .prog-area { flex: none; height: 260px; }
 }
 @media (prefers-reduced-motion: reduce) { .shake { animation: none; } #score-bar { transition: none; } }
