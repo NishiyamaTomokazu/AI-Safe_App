@@ -1,33 +1,5 @@
 // step2.js (STEP2 金庫を開ける): 登録した顔と比率をくらべて、合格なら金庫を開ける。
 const authBtn = document.getElementById('auth-btn');
-const lineEl = document.getElementById('pass-line');
-const scoreBar = document.getElementById('score-bar');
-
-let lastScore = 0;
-
-function showLine() {
-    lineEl.value = faceCam.passLine;
-    document.getElementById('line-num').textContent = faceCam.passLine;
-    scoreBar.classList.toggle('pass', lastScore >= faceCam.passLine);
-}
-lineEl.addEventListener('input', () => { faceCam.passLine = Number(lineEl.value); showLine(); });
-showLine();
-
-// 前の人の結果を消す
-function clearScore() {
-    lastScore = 0;
-    document.getElementById('score-num').textContent = '―';
-    scoreBar.style.width = '0';
-    showTable(null);
-}
-
-function showScore(score, values) {
-    showTable(values);
-    lastScore = score;
-    document.getElementById('score-num').textContent = score;
-    scoreBar.style.width = `calc(8px + (100% - 16px) * ${score / 100})`;
-    scoreBar.classList.toggle('pass', score >= faceCam.passLine);
-}
 
 // はかった場所ごとに、登録した顔とのずれを見せる
 const tableBody = document.getElementById('measure-rows');
@@ -55,8 +27,9 @@ authBtn.addEventListener('click', async () => {
     authBtn.disabled = true;
     setSafe('closed');
     clearScore();
+    showTable(null);
     say('顔を調べています…');
-    const result = await authenticate(showScore);
+    const result = await authenticate((score, values) => { showScore(score); showTable(values); });
     if (result === 'stopped') return;
     setSafe({ ok: 'open', ng: 'denied', none: 'closed' }[result]);
     say({ ok: '本人と判定。金庫が開きました！', ng: 'ちがう人と判定。金庫は開きません', none: '正面の顔をはかれませんでした' }[result], result);

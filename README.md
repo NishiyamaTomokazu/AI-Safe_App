@@ -18,6 +18,7 @@ js/
   config.js             設定 (カメラ画像の幅と高さ)
   face_view.js          カメラの表示と顔認証 (全STEP共通)
   safe.js               金庫の表示 (扉が開く動き)
+  score.js              似ている度の棒と、合格ラインのスライダー (STEP2・3 共通)
   blockly_config.js     ブロックの定義と初期配置
   sw.js                 インターネットなしで使うための保存 (本体)
   stepN.js              各STEPのスクリプト (pages/stepN.html と1対1)
@@ -25,7 +26,7 @@ img/                    金庫の画像 (closed 閉 / denied 失敗 / open00〜2
 pages/
   step1.html  顔を登録
   step2.html  金庫を開ける
-  step3.html  LEDと連動
+  step3.html  教材と連動
 vendor/blockly.min.js   AI-1_App と同じファイル
 sw.js                   js/sw.js を読み込むだけの1行 (index.html と同じ場所に必要)
 ```
@@ -41,7 +42,7 @@ sw.js                   js/sw.js を読み込むだけの1行 (index.html と同
 
 | 値 | 場所 |
 |---|---|
-| カメラ画像の幅と高さ (224×224) | `js/config.js` の `CAMERA_WIDTH` と `CAMERA_HEIGHT` |
+| カメラ画像の幅と高さ (320×240) | `js/config.js` の `CAMERA_WIDTH` と `CAMERA_HEIGHT` |
 | 合格ラインの初期値 (65) | `js/face/camera.js` の `passLine` |
 | はかる場所と、ずれの目安 | `js/face/face.js` の `MEASURES` |
 | 認証ではかる回数 (12) | `js/face_view.js` の `SCAN_COUNT` |

@@ -116,9 +116,10 @@ authBtn.addEventListener('click', async () => {
     blocklyDiv.classList.add('locked');   // 動いている間は変えられないようにする
     Blockly.hideChaff();
     setSafe('closed');
+    clearScore();
     say('顔を調べています…');
     try {
-        const result = await authenticate();
+        const result = await authenticate(showScore);
         if (result === 'stopped') return;
         if (result === 'none') return say('正面の顔をはかれませんでした');
         const isOwner = result === 'ok';
