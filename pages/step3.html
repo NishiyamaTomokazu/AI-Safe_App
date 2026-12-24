@@ -7,43 +7,42 @@
 <link rel="stylesheet" href="../css/style.css">
 <script src="../vendor/blockly.min.js"></script>
 </head>
-<body class="iframe-body">
+<body class="iframe-body fit">
 
 <main class="step3">
-    <div class="side">
-        <div class="camera">
-            <div class="screen">
-                <canvas id="cam" role="img" aria-label="カメラの映像"></canvas>
-                <button class="btn main" id="cam-start">カメラをはじめる</button>
-            </div>
-            <div class="cam-tools">
-                <label><input type="checkbox" id="mesh-switch">顔の網目を表示</label>
-                <button class="btn" id="cam-stop">カメラを止める</button>
-            </div>
-        </div>
-            <div class="screen">
-                <canvas id="safe" width="640" height="480" role="img"></canvas>
-            </div>
-        <div class="clock">
-            <div class="led" id="led" role="img" aria-label="画面のLED"></div>
-            <span id="device-status">未接続</span>
-        </div>
+    <!-- 1段目: 接続 | メッセージと画面のLED -->
+    <div class="connect">
+        <button class="btn" id="connect-btn">教材に接続</button>
+        <span id="device-status">未接続</span>
     </div>
-    <div class="work">
-        <div class="row">
-            <button class="btn main" id="auth-btn" disabled>顔認証スタート</button>
-            <button class="btn" id="connect-btn">AIクロックに接続</button>
-        </div>
+    <div class="result">
         <p class="message" id="message" role="status">「カメラをはじめる」を押そう</p>
-        <xml id="toolbox" style="display: none">
-            <block type="cmd_if_else"></block>
-            <block type="cond_face"></block>
-            <block type="cmd_led"></block>
-            <block type="cmd_loop"></block>
-            <block type="cmd_sound1"></block>
-        </xml>
-        <div id="blocklyDiv" class="prog-area"></div>
+        <div class="led" id="led" role="img" aria-label="画面のLED"></div>
     </div>
+    <!-- 2段目: カメラ | 金庫 -->
+    <div class="camera">
+        <div class="screen">
+            <canvas id="cam" role="img" aria-label="カメラの映像"></canvas>
+            <button class="btn main" id="cam-start">カメラをはじめる</button>
+        </div>
+    </div>
+    <div class="screen safe">
+        <canvas id="safe" width="640" height="480" role="img"></canvas>
+    </div>
+    <!-- 3段目: 操作 | ブロック -->
+    <div class="controls">
+        <button class="btn main" id="auth-btn" disabled>顔認証スタート</button>
+        <label><input type="checkbox" id="mesh-switch">顔の網目を表示</label>
+        <button class="btn" id="cam-stop">カメラを止める</button>
+    </div>
+    <div id="blocklyDiv" class="prog-area"></div>
+    <xml id="toolbox" style="display: none">
+        <block type="cmd_if_else" gap="10"></block>
+        <block type="cond_face" gap="10"></block>
+        <block type="cmd_led" gap="10"></block>
+        <block type="cmd_loop" gap="10"></block>
+        <block type="cmd_sound1"></block>
+    </xml>
 </main>
 <script src="../js/config.js"></script>
 <script src="../js/face/mesh_data.js"></script>
