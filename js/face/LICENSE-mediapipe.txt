@@ -1,5 +1,5 @@
-このアプリの js/face/model.bin と js/face/mesh_data.js は、Google の MediaPipe 0.10.21 (https://github.com/google-ai-edge/mediapipe) の
-face_detection_short_range.tflite / face_landmark.tflite / face_mesh_connections.py / canonical_face_model.obj を変換したものです。
+このアプリの js/face/model.bin は、Google の MediaPipe 0.10.21 (https://github.com/google-ai-edge/mediapipe) の
+face_detection_short_range.tflite / face_landmark.tflite を変換したものです。
 変更点: 重みを8ビットに圧縮し、独自の形式に変換しました。
 
                                  Apache License

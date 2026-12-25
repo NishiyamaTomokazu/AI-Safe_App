@@ -18,7 +18,6 @@
             </div>
             <div class="cam-tools">
                 <button class="btn main" id="auth-btn" disabled>顔認証スタート</button>
-                <label><input type="checkbox" id="mesh-switch">顔の網目を表示</label>
             </div>
         </div>
             <div class="screen safe">
@@ -40,8 +39,8 @@
     </div>
     <details class="compare">
         
-        <summary>はかった比率をくらべる</summary>
-        <p>顔の幅を100としたときの長さです。だいだい色の線の所をはかっています。</p>
+        <summary>測った比率を比べる</summary>
+        <p>顔の幅を100としたときの長さです。カメラに映った顔の前にある橙色の線の長さを測っています。</p>
         <table>
             <thead><tr><th>場所</th><td>登録した顔</td><td>今の顔</td><td>ずれの大きさ</td></tr></thead>
             <tbody id="measure-rows"></tbody>
@@ -49,7 +48,6 @@
     </details>
 </main>
 <script src="../js/config.js"></script>
-<script src="../js/face/mesh_data.js"></script>
 <script src="../js/face_view.js"></script>
 <script src="../js/safe.js"></script>
 <script src="../js/score.js"></script>

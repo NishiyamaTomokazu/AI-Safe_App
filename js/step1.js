@@ -6,7 +6,7 @@ const registerBtn = document.getElementById('register-btn');
 
 window.addEventListener('camera-ready', () => {
     registerBtn.disabled = false;
-    say(faceCam.registered ? '登録できています' : '正面を向いて、「顔を登録」を押そう');
+    say(faceCam.registered ? '登録できています' : '正面を向き、「顔を登録」を押そう');
     if (faceCam.registered) registerBtn.textContent = '登録しなおす';
 });
 window.addEventListener('camera-stopped', () => { registerBtn.disabled = true; });

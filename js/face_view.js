@@ -39,22 +39,7 @@ const HUD_COLOR = { idle: '64,96,245', scan: '64,96,245', ok: '0,184,98', ng: '2
 
 const g = camCanvas.getContext('2d');
 let shown = null;      // 表示中の468点。見つけた位置へなめらかに動かす
-let alpha = 0;         // 網目のこさ
-
-function strokeLines(pts, lines, color, width) {
-    g.strokeStyle = color; g.lineWidth = width * THICK;
-    g.beginPath();
-    for (const [a, b] of lines) { g.moveTo(pts[a][0], pts[a][1]); g.lineTo(pts[b][0], pts[b][1]); }
-    g.stroke();
-}
-function drawMesh(pts, color, strength, sweepY, height) {
-    strokeLines(pts, MESH_LINES, `rgba(${color},${strength * 0.5})`, 0.6);
-    strokeLines(pts, OUTLINE, `rgba(${color},${strength})`, 1.4);
-    if (sweepY === null) return;
-    // 上下に動く光の線に近い所を明るくする
-    const near = MESH_LINES.filter(([a]) => Math.abs(pts[a][1] - sweepY) < height * 0.09);
-    strokeLines(pts, near, `rgba(${color},0.9)`, 1.2);
-}
+let alpha = 0;         // 枠や線のこさ
 
 // はかっている場所を、だいだい色の線で示す
 function drawMeasures(pts) {
@@ -97,6 +82,22 @@ function drawCorners(x, y, w, h, color) {
     g.lineCap = 'butt';
 }
 
+// カメラを始める前に見せる、かんたんな顔の絵
+function drawStartFace() {
+    const x = VIEW_W / 2, y = 185;
+    g.strokeStyle = g.fillStyle = `rgb(${HUD_COLOR.idle})`; g.lineWidth = 4 * THICK; g.lineCap = 'round';
+    g.beginPath();                                                     // りんかく
+    g.moveTo(x - 92, y - 30);
+    g.bezierCurveTo(x - 92, y - 160, x + 92, y - 160, x + 92, y - 30);
+    g.bezierCurveTo(x + 92, y + 60, x + 45, y + 125, x, y + 125);
+    g.bezierCurveTo(x - 45, y + 125, x - 92, y + 60, x - 92, y - 30);
+    g.stroke();
+    for (const d of [-38, 38]) { g.beginPath(); g.arc(x + d, y - 20, 8, 0, 7); g.fill(); }        // 目
+    g.beginPath(); g.moveTo(x, y - 8); g.lineTo(x - 9, y + 30); g.lineTo(x + 7, y + 30); g.stroke();   // 鼻
+    g.beginPath(); g.arc(x, y + 42, 30, Math.PI * 0.2, Math.PI * 0.8); g.stroke();                // 口
+    alpha = 1; drawCorners(x - 135, y - 155, 270, 310, HUD_COLOR.idle); alpha = 0;
+}
+
 function drawCamera(t) {
     requestAnimationFrame(drawCamera);
     const k = camCanvas.width / VIEW_W;
@@ -104,12 +105,11 @@ function drawCamera(t) {
     const f = faceCam.on && faceCam.grab();
     if (!f) {
         shown = null; alpha = 0;
-        // カメラを始める前: 顔の網目の絵
+        // カメラを始める前の絵
         const bg = g.createRadialGradient(VIEW_W / 2, 200, 20, VIEW_W / 2, 220, 420);
         bg.addColorStop(0, '#ffffff'); bg.addColorStop(1, '#dde2ea');
         g.fillStyle = bg; g.fillRect(0, 0, VIEW_W, VIEW_H);
-        const sweep = 200 + Math.sin(t / 900) * 180;
-        drawMesh(BASE_FACE.map(([x, y]) => [VIEW_W / 2 + x * 330, 190 + y * 330]), HUD_COLOR.idle, 0.6, sweep, 330);
+        drawStartFace();
         return;
     }
     if (performance.now() > hud.until) setHud('idle');
@@ -132,7 +132,6 @@ function drawCamera(t) {
     const cx = x0 + w / 2, cy = y0 + h / 2, r = Math.max(w, h) * 0.62;
     const color = HUD_COLOR[hud.mode];
     if (hud.mode === 'idle') {
-        if (faceCam.showMesh) drawMesh(shown, color, 0.6 * alpha, null, h);
         drawCorners(x0 - w * 0.12, y0 - h * 0.1, w * 1.24, h * 1.2, color);
         return;
     }
@@ -140,7 +139,6 @@ function drawCamera(t) {
     g.fillStyle = `rgba(240,242,246,${0.72 * alpha})`;
     g.beginPath(); g.rect(0, 0, VIEW_W, VIEW_H); g.arc(cx, cy, r, 0, Math.PI * 2, true); g.fill();
     const sweep = hud.mode === 'scan' ? cy + Math.sin(t / 260) * r * 0.85 : null;
-    if (faceCam.showMesh) drawMesh(shown, color, 0.7 * alpha, sweep, h);
     drawMeasures(shown);
     if (sweep !== null) {
         const half = Math.sqrt(Math.max(0, r * r - (sweep - cy) ** 2));
@@ -157,12 +155,9 @@ async function watchFace() {
     }
 }
 
-// ===== カメラを始める・止める、網目の表示 =====
+// ===== カメラを始める・止める =====
 const camStop = document.getElementById('cam-stop');
-const meshSwitch = document.getElementById('mesh-switch');
 camStop.disabled = true;
-meshSwitch.checked = faceCam.showMesh;      // ほかの STEP で選んだ設定を引きつぐ
-meshSwitch.addEventListener('change', () => { faceCam.showMesh = meshSwitch.checked; });
 
 // 登録・認証のとちゅうで止めたときは、それぞれの処理が faceCam.on を見て中止する
 camStop.addEventListener('click', () => {

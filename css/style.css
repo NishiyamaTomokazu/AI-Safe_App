@@ -55,8 +55,6 @@ main.step2 { max-width: 760px; }
 .camera .screen { aspect-ratio: var(--cam-ratio); }
 .camera .btn { font-size: 15px; padding: 8px 12px; min-height: 44px; }
 .cam-tools { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 12px; margin-top: 8px; }
-.cam-tools label { display: flex; align-items: center; gap: 8px; min-height: 40px; font-size: 15px; cursor: pointer; }
-.cam-tools input { width: 22px; height: 22px; margin: 0; accent-color: var(--main); }
 .cam-tools .btn { min-height: 40px; padding: 6px 14px; font-size: 15px; }
 .row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
 .next-link { min-height: 48px; margin-left: auto; padding: 0 4px; font-size: 16px; color: var(--text); background: none; border: none; }
@@ -112,11 +110,11 @@ main.step3 {
 .controls { display: flex; flex-direction: column; align-items: flex-start; gap: clamp(4px, 2.6vh - 10px, 14px); }
 .controls .cam-tools, .controls .score { width: 100%; }
 .controls .cam-tools { flex-wrap: nowrap; margin-top: 0; }
-.controls .cam-tools label { white-space: nowrap; }
 .controls .score-track { height: 36px; }
 .controls .score-track::before, .controls #score-bar { top: 8px; bottom: 8px; }
 .controls #pass-line::-webkit-slider-thumb { height: 36px; }
-.controls .note { margin: 0; font-size: 13px; line-height: 1.4; }
+/* 上の間隔は、画面が低いときだけ縮めて1画面に収める */
+.controls .note { margin: clamp(4px, (100vh - 535px) * 0.55, 23px) 0 0; font-size: 13px; line-height: 1.4; font-weight: bold;}
 .controls .btn { min-height: 40px; padding: 6px 12px; font-size: 15px; white-space: nowrap; }
 .program { display: flex; flex-direction: column; gap: 4px; min-height: 0; }
 .program p { margin: 0; font-size: 14px; line-height: 1.4; font-weight: bold; }

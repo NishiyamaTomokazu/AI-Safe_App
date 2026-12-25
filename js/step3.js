@@ -132,7 +132,7 @@ authBtn.addEventListener('click', async () => {
     try {
         const result = await authenticate(showScore);
         if (result === 'stopped') return;
-        if (result === 'none') return say('正面の顔をはかれませんでした');
+        if (result === 'none') return say('正面の顔を認識できませんでした');
         const isOwner = result === 'ok';
         setSafe(isOwner ? 'open' : 'denied');
         say(isOwner ? '本人と判定。金庫が開きました！' : 'ちがう人と判定。金庫は開きません', result);

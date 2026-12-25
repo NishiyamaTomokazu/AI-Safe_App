@@ -32,6 +32,6 @@ authBtn.addEventListener('click', async () => {
     const result = await authenticate((score, values) => { showScore(score); showTable(values); });
     if (result === 'stopped') return;
     setSafe({ ok: 'open', ng: 'denied', none: 'closed' }[result]);
-    say({ ok: '本人と判定。金庫が開きました！', ng: 'ちがう人と判定。金庫は開きません', none: '正面の顔をはかれませんでした' }[result], result);
+    say({ ok: '本人と判定。金庫が開きました！', ng: 'ちがう人と判定。金庫は開きません', none: '正面の顔を認識できませんでした' }[result], result);
     authBtn.disabled = false;
 });

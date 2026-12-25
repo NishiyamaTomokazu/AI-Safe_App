@@ -66,7 +66,6 @@ const faceCam = (() => {
         analyze() { return this.grab() ? Face.analyze(frame, W, H) : null; },
         get registered() { return registered; },
         register(values) { registered = values; },
-        showMesh: true,    // 顔の網目を表示するか
         passLine: 65,      // 合格ライン。似ている度がこれ以上なら本人とする (STEP2 で変えられる)
     };
 })();
